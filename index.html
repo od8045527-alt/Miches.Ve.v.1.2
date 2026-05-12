@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+/>
+
+<title>Micheladas Rockeritos</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link
+rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+/>
+
+<link
+href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap"
+rel="stylesheet"
+/>
+
+<style>
+
+*{
+    font-family:'Lexend',sans-serif;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;
+    touch-action:manipulation;
+}
+
+html,
+body{
+    overscroll-behavior:none;
+    overflow-x:hidden;
+    background:#020617;
+    color:white;
+}
+
+input,
+textarea,
+select{
+    user-select:text;
+}
+
+.tab{
+    display:none;
+    animation:fade .2s ease;
+}
+
+.tab.active{
+    display:block;
+}
+
+@keyframes fade{
+    from{
+        opacity:0;
+        transform:translateY(8px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.nav-active{
+    color:#ef4444;
+    border-top:3px solid #ef4444;
+    background:rgba(239,68,68,.1);
+}
+
+.glass{
+    background:rgba(15,23,42,.75);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.05);
+}
+
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(2,6,23,.95);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+    padding:20px;
+}
+
+.modal.active{
+    display:flex;
+}
+
+.scroll-hide::-webkit-scrollbar{
+    display:none;
+}
+
+.ticket-font{
+    font-family:monospace;
+}
+
+</style>
+
+</head>
+
+<body class="pb-24">
+
+<!-- HEADER -->
+
+<header class="sticky top-0 z-50 bg-slate-950/95 backdrop-blur-xl border-b border-slate-800 p-4 flex justify-between items-center">
+
+    <div>
+
+        <h1 class="text-2xl font-black tracking-tighter text-red-500">
+            MICHELADAS
+            <span class="text-white font-light">
+                ROCKERITOS
+            </span>
+        </h1>
+
+        <p
+        id="current-date"
+        class="text-[10px] uppercase tracking-[3px] text-slate-500 mt-1"
+        ></p>
+
+    </div>
+
+    <button
+    onclick="shareMenuWhatsApp()"
+    class="bg-emerald-500/15 border border-emerald-500/20 text-emerald-400 px-4 py-2 rounded-2xl text-[10px] uppercase tracking-widest font-black flex items-center gap-2"
+    >
+
+        <i class="fab fa-whatsapp text-lg"></i>
+
+        MENÚ
+
+    </button>
+
+</header>
+
+<!-- VENTAS -->
+
+<section id="tab-ventas" class="tab active p-4">
+
+    <!-- NUMERO CLIENTE -->
+
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 mb-4">
+
+        <label class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">
+            Número WhatsApp Cliente
+        </label>
+
+        <input
+        type="number"
+        id="client-number"
+        placeholder="5215512345678"
+        class="w-full mt-2 bg-slate-800 border border-slate-700 rounded-2xl px-4 py-4 outline-none text-lg"
+        >
+
+    </div>
+
+    <!-- MENU -->
+
+    <div id="menu-container" class="space-y-6"></div>
+
+    <!-- PEDIDO -->
+
+    <div class="mt-6 bg-slate-900 border border-slate-800 rounded-[2rem] p-5">
+
+        <div class="flex justify-between items-center mb-4">
+
+            <h2 class="font-black text-slate-300">
+                Pedido
+            </h2>
+
+            <button
+            onclick="clearOrder()"
+            class="text-[10px] uppercase tracking-widest text-slate-500 border border-slate-800 px-3 py-1 rounded-xl"
+            >
+                Vaciar
+            </button>
+
+        </div>
+
+        <div
+        id="order-list"
+        class="space-y-2 max-h-52 overflow-y-auto scroll-hide"
+        >
+
+            <p class="text-slate-600 text-center py-5 italic">
+                Selecciona productos...
+            </p>
+
+        </div>
+
+        <!-- TOTAL -->
+
+        <div class="border-t border-slate-800 pt-4 mt-4">
+
+            <div class="flex justify-between items-end">
+
+                <div>
+
+                    <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">
+                        Total
+                    </p>
+
+                    <h1
+                    id="order-total"
+                    class="text-4xl font-black"
+                    >
+                        $0
+                    </h1>
+
+                </div>
+
+            </div>
+
+            <!-- PAGO -->
+
+            <div class="mt-5">
+
+                <label class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">
+                    Cliente paga con
+                </label>
+
+                <input
+                type="number"
+                id="cash-input"
+                placeholder="$0"
+                class="w-full mt-2 bg-slate-800 border border-slate-700 rounded-2xl px-4 py-4 outline-none text-2xl font-black"
+                >
+
+                <div class="flex justify-between mt-3">
+
+                    <span class="text-slate-400">
+                        Cambio
+                    </span>
+
+                    <span
+                    id="change-amount"
+                    class="text-emerald-400 text-2xl font-black"
+                    >
+                        $0
+                    </span>
+
+                </div>
+
+            </div>
+
+            <button
+            onclick="processOrder()"
+            class="w-full mt-5 bg-red-600 py-4 rounded-2xl font-black uppercase tracking-widest active:scale-95 transition"
+            >
+                COBRAR
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- STOCK -->
+
+<section id="tab-stock" class="tab p-5">
+
+    <h2 class="text-2xl font-black mb-5">
+        Inventario
+    </h2>
+
+    <div
+    id="inventory-list"
+    class="space-y-4"
+    ></div>
+
+    <!-- NUEVA CERVEZA -->
+
+    <div class="mt-6 bg-slate-900 border border-slate-800 rounded-3xl p-5">
+
+        <h3 class="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-3">
+            Nueva Cerveza
+        </h3>
+
+        <div class="flex gap-2">
+
+            <input
+            type="text"
+            id="new-beer"
+            placeholder="Corona..."
+            class="flex-1 bg-slate-800 border border-slate-700 rounded-2xl px-4 py-4 outline-none"
+            >
+
+            <button
+            onclick="addBeer()"
+            class="bg-red-600 px-6 rounded-2xl"
+            >
+                <i class="fas fa-plus"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- ESCARCHADOS -->
+
+    <div class="mt-6 bg-slate-900 border border-slate-800 rounded-3xl p-5">
+
+        <h3 class="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-3">
+            Escarchados
+        </h3>
+
+        <div class="flex gap-2">
+
+            <input
+            type="text"
+            id="new-rim"
+            placeholder="Miguelito..."
+            class="flex-1 bg-slate-800 border border-slate-700 rounded-2xl px-4 py-4 outline-none"
+            >
+
+            <button
+            onclick="addRim()"
+            class="bg-red-600 px-6 rounded-2xl"
+            >
+                <i class="fas fa-plus"></i>
+            </button>
+
+        </div>
+
+        <div
+        id="rim-list"
+        class="space-y-2 mt-4"
+        ></div>
+
+    </div>
+
+</section>
+
+<!-- MENU -->
+
+<section id="tab-menu" class="tab p-5">
+
+    <h2 class="text-2xl font-black mb-5">
+        Configurar Menú
+    </h2>
+
+    <!-- CATEGORIAS -->
+
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 mb-6">
+
+        <h3 class="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-3">
+            Categorías
+        </h3>
+
+        <div class="flex gap-2">
+
+            <input
+            type="text"
+            id="new-category"
+            placeholder="Nueva categoría..."
+            class="flex-1 bg-slate-800 border border-slate-700 rounded-2xl px-4 py-4 outline-none"
+            >
+
+            <button
+            onclick="addCategory()"
+            class="bg-red-600 px-6 rounded-2xl"
+            >
+                <i class="fas fa-plus"></i>
+            </button>
+
+        </div>
+
+        <div
+        id="category-list"
+        class="space-y-2 mt-4"
+        ></div>
+
+    </div>
+
+    <!-- NUEVO PRODUCTO -->
+
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5">
+
+        <div class="space-y-3">
+
+            <input
+            type="text"
+            id="product-name"
+            placeholder="Nombre producto"
+            class="w-full bg-slate-800 border border-slate-700 rounded-2xl px-4 py-4 outline-none"
+            >
+
+            <input
+            type="number"
+            id="product-price"
+            placeholder="Precio"
+            class="w-full bg-slate-800 border border-slate-700 rounded-2xl px-4 py-4 outline-none"
+            >
+
+            <select
+            id="product-category"
+            class="w-full bg-slate-800 border border-slate-700 rounded-2xl px-4 py-4 outline-none"
+            ></select>
+
+            <button
+            onclick="addProduct()"
+            class="w-full bg-white text-black py-4 rounded-2xl font-black uppercase tracking-widest"
+            >
+                Guardar Producto
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- PRODUCTOS -->
+
+    <div
+    id="product-list"
+    class="space-y-3 mt-6"
+    ></div>
+
+</section>
+
+<!-- CORTE -->
+
+<section id="tab-corte" class="tab p-5">
+
+    <h2 class="text-2xl font-black text-emerald-400 mb-5">
+        Corte del Día
+    </h2>
+
+    <!-- WHATS -->
+
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 mb-5">
+
+        <label class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">
+            Número WhatsApp Corte
+        </label>
+
+        <input
+        type="number"
+        id="report-number"
+        placeholder="5215512345678"
+        class="w-full mt-2 bg-slate-800 border border-slate-700 rounded-2xl px-4 py-4 outline-none text-lg"
+        >
+
+    </div>
+
+    <!-- TOTAL -->
+
+    <div class="glass rounded-3xl p-6">
+
+        <p class="text-[10px] uppercase tracking-widest text-slate-500 text-center">
+            Venta Total
+        </p>
+
+        <h1
+        id="corte-total"
+        class="text-6xl font-black text-center mt-2"
+        >
+            $0
+        </h1>
+
+        <div class="grid grid-cols-2 gap-4 mt-6">
+
+            <div class="bg-slate-900 rounded-2xl p-4 text-center">
+
+                <p class="text-[10px] uppercase tracking-widest text-slate-500">
+                    Tickets
+                </p>
+
+                <h2
+                id="corte-orders"
+                class="text-3xl font-black mt-2"
+                >
+                    0
+                </h2>
+
+            </div>
+
+            <div class="bg-slate-900 rounded-2xl p-4 text-center">
+
+                <p class="text-[10px] uppercase tracking-widest text-slate-500">
+                    Promedio
+                </p>
+
+                <h2
+                id="corte-average"
+                class="text-3xl font-black text-emerald-400 mt-2"
+                >
+                    $0
+                </h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- HISTORIAL -->
+
+    <div class="glass rounded-3xl p-5 mt-5">
+
+        <h3 class="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-4">
+            Historial Ventas
+        </h3>
+
+        <div
+        id="sales-history"
+        class="space-y-3"
+        ></div>
+
+    </div>
+
+    <!-- BOTONES -->
+
+    <div class="flex gap-2 mt-5">
+
+        <button
+        onclick="shareReportWhatsApp()"
+        class="flex-1 bg-emerald-600 py-4 rounded-2xl font-black uppercase tracking-widest"
+        >
+            WhatsApp
+        </button>
+
+        <button
+        onclick="resetSales()"
+        class="bg-red-600 px-6 rounded-2xl"
+        >
+            <i class="fas fa-trash"></i>
+        </button>
+
+    </div>
+
+</section>
+
+<!-- NAV -->
+
+<nav class="fixed bottom-0 inset-x-0 h-20 bg-slate-950/95 border-t border-slate-800 flex justify-around items-center z-50">
+
+    <button
+    onclick="showTab('ventas')"
+    id="nav-ventas"
+    class="nav-active flex flex-col items-center justify-center h-full flex-1"
+    >
+
+        <i class="fas fa-cash-register text-lg"></i>
+
+        <span class="text-[9px] uppercase font-bold mt-1">
+            POS
+        </span>
+
+    </button>
+
+    <button
+    onclick="showTab('stock')"
+    id="nav-stock"
+    class="flex flex-col items-center justify-center h-full flex-1"
+    >
+
+        <i class="fas fa-box text-lg"></i>
+
+        <span class="text-[9px] uppercase font-bold mt-1">
+            Stock
+        </span>
+
+    </button>
+
+    <button
+    onclick="showTab('menu')"
+    id="nav-menu"
+    class="flex flex-col items-center justify-center h-full flex-1"
+    >
+
+        <i class="fas fa-utensils text-lg"></i>
+
+        <span class="text-[9px] uppercase font-bold mt-1">
+            Menu
+        </span>
+
+    </button>
+
+    <button
+    onclick="showTab('corte')"
+    id="nav-corte"
+    class="flex flex-col items-center justify-center h-full flex-1"
+    >
+
+        <i class="fas fa-chart-line text-lg"></i>
+
+        <span class="text-[9px] uppercase font-bold mt-1">
+            Corte
+        </span>
+
+    </button>
+
+</nav>
+
+<!-- MODAL MICHELADA -->
+
+<div id="beer-modal" class="modal">
+
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-sm">
+
+        <h2 class="text-xl font-black mb-5">
+            Configurar Michelada
+        </h2>
+
+        <label class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">
+            Cerveza
+        </label>
+
+        <select
+        id="modal-beer"
+        class="w-full mt-2 bg-slate-800 border border-slate-700 rounded-2xl px-4 py-4 outline-none"
+        ></select>
+
+        <label class="text-[10px] uppercase tracking-widest text-slate-500 font-bold mt-5 block">
+            Escarchado
+        </label>
+
+        <select
+        id="modal-rim"
+        class="w-full mt-2 bg-slate-800 border border-slate-700 rounded-2xl px-4 py-4 outline-none"
+        ></select>
+
+        <button
+        onclick="confirmMichelada()"
+        class="w-full mt-5 bg-red-600 py-4 rounded-2xl font-black uppercase tracking-widest"
+        >
+            Agregar
+        </button>
+
+        <button
+        onclick="closeBeerModal()"
+        class="w-full mt-2 bg-slate-800 py-4 rounded-2xl font-black uppercase tracking-widest"
+        >
+            Cancelar
+        </button>
+
+    </div>
+
+</div>
+
+<!-- MODAL TICKET -->
+
+<div id="ticket-modal" class="modal">
+
+    <div class="bg-white text-black rounded-sm w-full max-w-xs p-6 ticket-font">
+
+        <div class="text-center border-b border-dashed border-black pb-3 mb-3">
+
+            <h2 class="font-black text-xl">
+                MICHELADAS ROCKERITOS
+            </h2>
+
+            <p
+            id="ticket-date"
+            class="text-[10px] mt-1"
+            ></p>
+
+        </div>
+
+        <div
+        id="ticket-items"
+        class="space-y-1 text-[12px]"
+        ></div>
+
+        <div class="border-t border-dashed border-black mt-3 pt-3">
+
+            <div class="flex justify-between font-black text-xl">
+
+                <span>TOTAL</span>
+
+                <span id="ticket-total"></span>
+
+            </div>
+
+            <div class="flex justify-between text-sm mt-2">
+
+                <span>PAGÓ</span>
+
+                <span id="ticket-paid"></span>
+
+            </div>
+
+            <div class="flex justify-between text-sm mt-1">
+
+                <span>CAMBIO</span>
+
+                <span id="ticket-change"></span>
+
+            </div>
+
+        </div>
+
+        <button
+        id="ticket-whatsapp"
+        class="w-full bg-emerald-600 text-white py-4 rounded-2xl mt-5 font-black uppercase"
+        >
+            WhatsApp
+        </button>
+
+        <button
+        onclick="closeTicketModal()"
+        class="w-full bg-black text-white py-4 rounded-2xl mt-2 font-black uppercase"
+        >
+            Cerrar
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+let selectedMichelada = null;
+
+let state = {
+
+    beers: JSON.parse(localStorage.getItem('beers')) || [
+
+        {
+            name:'Corona',
+            stock:24
+        },
+
+        {
+            name:'Victoria',
+            stock:12
+        }
+
+    ],
+
+    rims: JSON.parse(localStorage.getItem('rims')) || [
+
+        'Tajín',
+        'Miguelito',
+        'Chamoy'
+    ],
+
+    categories: JSON.parse(localStorage.getItem('categories')) || [
+
+        'Micheladas',
+        'Tacos',
+        'Papas'
+    ],
+
+    menu: JSON.parse(localStorage.getItem('menu')) || [
+
+        {
+            id:1,
+            name:'Michelada Clásica',
+            price:85,
+            category:'Micheladas'
+        },
+
+        {
+            id:2,
+            name:'Tacos Pastor',
+            price:65,
+            category:'Tacos'
+        },
+
+        {
+            id:3,
+            name:'Papas Gajo',
+            price:70,
+            category:'Papas'
+        }
+
+    ],
+
+    order:[],
+
+    sales: JSON.parse(localStorage.getItem('sales')) || []
+
+};
+
+function save(){
+
+    localStorage.setItem('beers',JSON.stringify(state.beers));
+
+    localStorage.setItem('rims',JSON.stringify(state.rims));
+
+    localStorage.setItem('categories',JSON.stringify(state.categories));
+
+    localStorage.setItem('menu',JSON.stringify(state.menu));
+
+    localStorage.setItem('sales',JSON.stringify(state.sales));
+
+}
+
+function showTab(tab){
+
+    document.querySelectorAll('.tab')
+    .forEach(el=>el.classList.remove('active'));
+
+    document.getElementById(`tab-${tab}`)
+    .classList.add('active');
+
+    document.querySelectorAll('nav button')
+    .forEach(btn=>btn.classList.remove('nav-active'));
+
+    document.getElementById(`nav-${tab}`)
+    .classList.add('nav-active');
+
+    renderAll();
+
+}
+
+function renderAll(){
+
+    renderMenu();
+
+    renderInventory();
+
+    renderRims();
+
+    renderCategories();
+
+    renderCategorySelect();
+
+    renderProducts();
+
+    renderCorte();
+
+}
+
+function renderMenu(){
+
+    const container =
+    document.getElementById('menu-container');
+
+    container.innerHTML =
+    state.categories.map(category=>{
+
+        const items =
+        state.menu.filter(i=>i.category===category);
+
+        if(items.length===0) return '';
+
+        return `
+
+        <div>
+
+            <h2 class="text-red-500 uppercase tracking-widest font-black mb-3">
+                ${category}
+            </h2>
+
+            <div class="grid grid-cols-2 gap-3">
+
+                ${items.map(item=>`
+
+                <button
+                onclick="selectProduct(${item.id})"
+                class="bg-slate-900 border border-slate-800 rounded-3xl p-4 text-left active:scale-95 transition"
+                >
+
+                    <div class="flex justify-between items-center mb-3">
+
+                        <div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center">
+
+                            <i class="${category==='Micheladas' ? 'fas fa-beer text-yellow-500' : 'fas fa-utensils text-orange-500'}"></i>
+
+                        </div>
+
+                        <span class="text-emerald-400 font-black">
+                            $${item.price}
+                        </span>
+
+                    </div>
+
+                    <p class="text-xs uppercase font-bold">
+                        ${item.name}
+                    </p>
+
+                </button>
+
+                `).join('')}
+
+            </div>
+
+        </div>
+
+        `;
+
+    }).join('');
+
+}
+
+function selectProduct(id){
+
+    const item =
+    state.menu.find(i=>i.id===id);
+
+    if(item.category==='Micheladas'){
+
+        selectedMichelada = item;
+
+        openBeerModal();
+
+        return;
+
+    }
+
+    state.order.push(item);
+
+    updateOrder();
+
+}
+
+function openBeerModal(){
+
+    document.getElementById('beer-modal')
+    .classList.add('active');
+
+    document.getElementById('modal-beer')
+    .innerHTML =
+    state.beers.map(beer=>`
+
+    <option value="${beer.name}">
+        ${beer.name}
+    </option>
+
+    `).join('');
+
+    document.getElementById('modal-rim')
+    .innerHTML =
+    state.rims.map(rim=>`
+
+    <option value="${rim}">
+        ${rim}
+    </option>
+
+    `).join('');
+
+}
+
+function closeBeerModal(){
+
+    document.getElementById('beer-modal')
+    .classList.remove('active');
+
+}
+
+function confirmMichelada(){
+
+    const beer =
+    document.getElementById('modal-beer').value;
+
+    const rim =
+    document.getElementById('modal-rim').value;
+
+    const stockBeer =
+    state.beers.find(b=>b.name===beer);
+
+    if(stockBeer.stock<=0){
+
+        toast('Sin stock');
+
+        return;
+
+    }
+
+    state.order.push({
+
+        ...selectedMichelada,
+
+        beer,
+        rim
+
+    });
+
+    closeBeerModal();
+
+    updateOrder();
+
+}
+
+function updateOrder(){
+
+    const list =
+    document.getElementById('order-list');
+
+    if(state.order.length===0){
+
+        list.innerHTML=`
+        <p class="text-slate-600 text-center py-5 italic">
+            Selecciona productos...
+        </p>
+        `;
+
+        document.getElementById('order-total')
+        .innerText='$0';
+
+        return;
+
+    }
+
+    list.innerHTML =
+    state.order.map((item,idx)=>`
+
+    <div class="bg-slate-800/40 rounded-2xl p-3 flex justify-between items-center">
+
+        <div>
+
+            <p class="text-xs uppercase font-bold">
+                ${item.name}
+            </p>
+
+            ${item.beer ? `
+            <p class="text-[10px] text-emerald-400">
+                ${item.beer} • ${item.rim}
+            </p>
+            ` : ''}
+
+        </div>
+
+        <div class="flex items-center gap-3">
+
+            <span class="font-black">
+                $${item.price}
+            </span>
+
+            <button
+            onclick="removeOrder(${idx})"
+            class="text-red-500"
+            >
+                <i class="fas fa-trash"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+    `).join('');
+
+    const total =
+    state.order.reduce((a,b)=>a+b.price,0);
+
+    document.getElementById('order-total')
+    .innerText=`$${total}`;
+
+}
+
+function removeOrder(idx){
+
+    state.order.splice(idx,1);
+
+    updateOrder();
+
+}
+
+function clearOrder(){
+
+    state.order=[];
+
+    updateOrder();
+
+    document.getElementById('cash-input').value='';
+
+    document.getElementById('change-amount').innerText='$0';
+
+}
+
+document.addEventListener('input',e=>{
+
+    if(e.target.id==='cash-input'){
+
+        const total =
+        state.order.reduce((a,b)=>a+b.price,0);
+
+        const cash =
+        parseFloat(e.target.value)||0;
+
+        const change = cash-total;
+
+        document.getElementById('change-amount')
+        .innerText=`$${change>0?change:0}`;
+
+    }
+
+});
+
+function processOrder(){
+
+    if(state.order.length===0){
+
+        toast('Pedido vacío');
+
+        return;
+
+    }
+
+    const total =
+    state.order.reduce((a,b)=>a+b.price,0);
+
+    const cash =
+    parseFloat(
+        document.getElementById('cash-input').value
+    )||0;
+
+    if(cash<total){
+
+        toast('Dinero insuficiente');
+
+        return;
+
+    }
+
+    state.order.forEach(item=>{
+
+        if(item.beer){
+
+            const beer =
+            state.beers.find(
+                b=>b.name===item.beer
+            );
+
+            if(beer){
+                beer.stock--;
+            }
+
+        }
+
+    });
+
+    const sale={
+
+        id:Date.now(),
+
+        items:[...state.order],
+
+        total,
+
+        paid:cash,
+
+        change:cash-total,
+
+        time:new Date().toLocaleTimeString()
+
+    };
+
+    state.sales.push(sale);
+
+    save();
+
+    renderAll();
+
+    showTicket(sale);
+
+    clearOrder();
+
+}
+
+function showTicket(sale){
+
+    document.getElementById('ticket-modal')
+    .classList.add('active');
+
+    document.getElementById('ticket-date')
+    .innerText=new Date().toLocaleString();
+
+    document.getElementById('ticket-total')
+    .innerText=`$${sale.total}`;
+
+    document.getElementById('ticket-paid')
+    .innerText=`$${sale.paid}`;
+
+    document.getElementById('ticket-change')
+    .innerText=`$${sale.change}`;
+
+    document.getElementById('ticket-items')
+    .innerHTML =
+    sale.items.map(item=>`
+
+    <div class="flex justify-between">
+
+        <div>
+
+            <span>${item.name}</span>
+
+            ${item.beer ? `
+            <div style="font-size:9px;">
+                ${item.beer} • ${item.rim}
+            </div>
+            ` : ''}
+
+        </div>
+
+        <span>$${item.price}</span>
+
+    </div>
+
+    `).join('');
+
+    document.getElementById('ticket-whatsapp')
+    .onclick=()=>shareTicket(sale);
+
+}
+
+function closeTicketModal(){
+
+    document.getElementById('ticket-modal')
+    .classList.remove('active');
+
+}
+
+function shareMenuWhatsApp(){
+
+    const number =
+    document.getElementById('client-number').value;
+
+    if(!number){
+
+        toast('Ingresa número');
+
+        return;
+
+    }
+
+    let msg =
+    `🍻 *MICHELADAS ROCKERITOS* 🍻\n\n`;
+
+    state.categories.forEach(cat=>{
+
+        msg += `*${cat.toUpperCase()}*\n`;
+
+        state.menu
+        .filter(i=>i.category===cat)
+        .forEach(item=>{
+
+            msg += `• ${item.name} - $${item.price}\n`;
+
+        });
+
+        msg += `\n`;
+
+    });
+
+    window.open(
+        `https://wa.me/${number}?text=${encodeURIComponent(msg)}`,
+        '_blank'
+    );
+
+}
+
+function shareTicket(sale){
+
+    const number =
+    document.getElementById('client-number').value;
+
+    if(!number){
+
+        toast('Ingresa número');
+
+        return;
+
+    }
+
+    let msg =
+    `🧾 *MICHELADAS ROCKERITOS*\n\n`;
+
+    sale.items.forEach(item=>{
+
+        msg += `• ${item.name}`;
+
+        if(item.beer){
+
+            msg += ` (${item.beer} • ${item.rim})`;
+
+        }
+
+        msg += ` - $${item.price}\n`;
+
+    });
+
+    msg += `\n💵 TOTAL: $${sale.total}`;
+    msg += `\n💰 PAGÓ: $${sale.paid}`;
+    msg += `\n🔁 CAMBIO: $${sale.change}`;
+
+    window.open(
+        `https://wa.me/${number}?text=${encodeURIComponent(msg)}`,
+        '_blank'
+    );
+
+}
+
+function shareReportWhatsApp(){
+
+    const number =
+    document.getElementById('report-number').value;
+
+    if(!number){
+
+        toast('Ingresa número');
+
+        return;
+
+    }
+
+    let msg =
+    `📊 *CORTE MICHELADAS ROCKERITOS*\n\n`;
+
+    state.sales.forEach((sale,index)=>{
+
+        msg += `🧾 Venta ${index+1}\n`;
+
+        sale.items.forEach(item=>{
+
+            msg += `• ${item.name}`;
+
+            if(item.beer){
+
+                msg += ` (${item.beer} • ${item.rim})`;
+
+            }
+
+            msg += ` - $${item.price}\n`;
+
+        });
+
+        msg += `TOTAL: $${sale.total}\n\n`;
+
+    });
+
+    const total =
+    state.sales.reduce((a,b)=>a+b.total,0);
+
+    msg += `💵 TOTAL GENERAL: $${total}`;
+
+    window.open(
+        `https://wa.me/${number}?text=${encodeURIComponent(msg)}`,
+        '_blank'
+    );
+
+}
+
+function renderInventory(){
+
+    document.getElementById('inventory-list')
+    .innerHTML =
+    state.beers.map((beer,idx)=>`
+
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex justify-between items-center">
+
+        <div>
+
+            <h3 class="font-bold uppercase">
+                ${beer.name}
+            </h3>
+
+            <p class="text-[10px] text-slate-500 uppercase tracking-widest mt-1">
+                Stock
+            </p>
+
+        </div>
+
+        <div class="flex items-center gap-3">
+
+            <button
+            onclick="changeBeerStock(${idx},-1)"
+            class="w-9 h-9 rounded-full bg-slate-800"
+            >
+                -
+            </button>
+
+            <span class="text-2xl font-black">
+                ${beer.stock}
+            </span>
+
+            <button
+            onclick="changeBeerStock(${idx},1)"
+            class="w-9 h-9 rounded-full bg-slate-800"
+            >
+                +
+            </button>
+
+        </div>
+
+    </div>
+
+    `).join('');
+
+}
+
+function changeBeerStock(idx,val){
+
+    state.beers[idx].stock =
+    Math.max(0,state.beers[idx].stock+val);
+
+    save();
+
+    renderInventory();
+
+}
+
+function addBeer(){
+
+    const input =
+    document.getElementById('new-beer');
+
+    if(!input.value.trim()) return;
+
+    state.beers.push({
+
+        name:input.value.trim(),
+        stock:0
+
+    });
+
+    input.value='';
+
+    save();
+
+    renderInventory();
+
+}
+
+function addRim(){
+
+    const input =
+    document.getElementById('new-rim');
+
+    if(!input.value.trim()) return;
+
+    state.rims.push(input.value.trim());
+
+    input.value='';
+
+    save();
+
+    renderRims();
+
+}
+
+function renderRims(){
+
+    document.getElementById('rim-list')
+    .innerHTML =
+    state.rims.map((rim,idx)=>`
+
+    <div class="bg-slate-800 rounded-2xl p-3 flex justify-between items-center">
+
+        <span class="uppercase text-sm font-bold">
+            ${rim}
+        </span>
+
+        <button
+        onclick="removeRim(${idx})"
+        class="text-red-500"
+        >
+            <i class="fas fa-trash"></i>
+        </button>
+
+    </div>
+
+    `).join('');
+
+}
+
+function removeRim(idx){
+
+    state.rims.splice(idx,1);
+
+    save();
+
+    renderRims();
+
+}
+
+function addCategory(){
+
+    const input =
+    document.getElementById('new-category');
+
+    if(!input.value.trim()) return;
+
+    state.categories.push(input.value.trim());
+
+    input.value='';
+
+    save();
+
+    renderAll();
+
+}
+
+function renderCategories(){
+
+    document.getElementById('category-list')
+    .innerHTML =
+    state.categories.map((cat,idx)=>`
+
+    <div class="bg-slate-800 rounded-2xl p-3 flex justify-between items-center">
+
+        <span class="uppercase text-sm font-bold">
+            ${cat}
+        </span>
+
+        <button
+        onclick="removeCategory(${idx})"
+        class="text-red-500"
+        >
+            <i class="fas fa-trash"></i>
+        </button>
+
+    </div>
+
+    `).join('');
+
+}
+
+function removeCategory(idx){
+
+    state.categories.splice(idx,1);
+
+    save();
+
+    renderAll();
+
+}
+
+function renderCategorySelect(){
+
+    document.getElementById('product-category')
+    .innerHTML =
+    state.categories.map(cat=>`
+
+    <option value="${cat}">
+        ${cat}
+    </option>
+
+    `).join('');
+
+}
+
+function addProduct(){
+
+    const name =
+    document.getElementById('product-name').value;
+
+    const price =
+    parseFloat(
+        document.getElementById('product-price').value
+    );
+
+    const category =
+    document.getElementById('product-category').value;
+
+    if(!name || isNaN(price)){
+
+        toast('Datos incompletos');
+
+        return;
+
+    }
+
+    state.menu.push({
+
+        id:Date.now(),
+        name,
+        price,
+        category
+
+    });
+
+    save();
+
+    renderAll();
+
+    toast('Producto agregado');
+
+}
+
+function renderProducts(){
+
+    document.getElementById('product-list')
+    .innerHTML =
+    state.menu.map((item,idx)=>`
+
+    <div class="glass rounded-2xl p-4 flex justify-between items-center">
+
+        <div>
+
+            <h3 class="font-bold uppercase">
+                ${item.name}
+            </h3>
+
+            <p class="text-[10px] text-slate-500 mt-1">
+                ${item.category} • $${item.price}
+            </p>
+
+        </div>
+
+        <button
+        onclick="removeProduct(${idx})"
+        class="text-red-500"
+        >
+            <i class="fas fa-trash"></i>
+        </button>
+
+    </div>
+
+    `).join('');
+
+}
+
+function removeProduct(idx){
+
+    state.menu.splice(idx,1);
+
+    save();
+
+    renderAll();
+
+}
+
+function renderCorte(){
+
+    const total =
+    state.sales.reduce((a,b)=>a+b.total,0);
+
+    document.getElementById('corte-total')
+    .innerText=`$${total}`;
+
+    document.getElementById('corte-orders')
+    .innerText=state.sales.length;
+
+    const avg =
+    state.sales.length
+    ? (total/state.sales.length).toFixed(1)
+    : 0;
+
+    document.getElementById('corte-average')
+    .innerText=`$${avg}`;
+
+    document.getElementById('sales-history')
+    .innerHTML =
+    state.sales.map((sale,index)=>`
+
+    <div class="bg-slate-900 rounded-2xl p-4">
+
+        <div class="flex justify-between mb-3">
+
+            <span class="font-black">
+                Venta ${index+1}
+            </span>
+
+            <span class="text-emerald-400 font-black">
+                $${sale.total}
+            </span>
+
+        </div>
+
+        <div class="space-y-1">
+
+            ${sale.items.map(item=>`
+
+            <div class="flex justify-between text-sm">
+
+                <span>
+                    ${item.name}
+
+                    ${item.beer ? `
+                    (${item.beer} • ${item.rim})
+                    ` : ''}
+
+                </span>
+
+                <span>
+                    $${item.price}
+                </span>
+
+            </div>
+
+            `).join('')}
+
+        </div>
+
+    </div>
+
+    `).join('');
+
+}
+
+function resetSales(){
+
+    if(confirm('¿Borrar corte?')){
+
+        state.sales=[];
+
+        save();
+
+        renderAll();
+
+    }
+
+}
+
+function toast(text){
+
+    const div =
+    document.createElement('div');
+
+    div.className =
+    "fixed top-24 left-1/2 -translate-x-1/2 bg-red-600 px-8 py-4 rounded-2xl z-[9999] font-black uppercase tracking-widest text-xs";
+
+    div.innerText=text;
+
+    document.body.appendChild(div);
+
+    setTimeout(()=>{
+        div.remove();
+    },2000);
+
+}
+
+document.getElementById('current-date')
+.innerText =
+new Date().toLocaleDateString(
+'es-MX',
+{
+    weekday:'long',
+    day:'numeric',
+    month:'short'
+}
+);
+
+renderAll();
+
+</script>
+
+</body>
+</html>
